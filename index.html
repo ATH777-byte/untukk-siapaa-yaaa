@@ -107,7 +107,15 @@ body:before{top:env(safe-area-inset-top,0)}body:after{bottom:env(safe-area-inset
 <path pathLength="1" style="--d:4.2s" d="M40 29C36 40 40 54 50 62C60 54 64 40 60 29"/>
 </svg>
 <p style="margin:32px 0 0">Bunganyaa cantikk yahh, kaya yang bukaa</p>
+<button class="b" data-to="pesan">Tulis pesan buat akuu</button>
 <button class="b" onclick="location.reload()">Baca dari awal</button>
+</section>
+
+<section class="card" id="pesan" hidden>
+<p>Ada yang mau kamu bilang? Tulis di siniii, nanti masuk ke email aku.</p>
+<textarea id="isi" rows="6" aria-label="Pesanmu" placeholder="Tulis pesanmu..." style="width:100%;padding:10px;font:inherit;border:1.5px dashed #c2456b;background:#fff;color:#4a2432"></textarea>
+<button class="b" id="kirim">Kirim pesan</button>
+<p id="status" aria-live="polite" style="margin:16px 0 0"></p>
 </section>
 <script>
 let n='';try{n=decodeURIComponent(location.hash.slice(1)).replace(/-/g,' ')}catch(e){}
@@ -121,6 +129,18 @@ env.onclick=()=>{env.disabled=true;env.classList.add('open');setTimeout(()=>show
 document.querySelectorAll('[data-to]').forEach(x=>x.onclick=()=>{show(x.dataset.to);if(x.dataset.to==='akhir')$('flower').classList.add('go')});
 document.querySelectorAll('.note').forEach(x=>x.onclick=()=>{x.textContent=x.dataset.t;x.disabled=true;if(document.querySelectorAll('.note:disabled').length===3)$('next').hidden=false});
 document.querySelectorAll('.mood').forEach(x=>x.onclick=()=>{$('jawab').textContent=x.dataset.t;$('last').hidden=false});
+$('kirim').onclick=async()=>{
+const isi=$('isi').value.trim(),st=$('status'),btn=$('kirim');
+if(!isi){st.textContent='Tulis dulu pesannya yaa';return}
+btn.disabled=true;st.textContent='Sedang dikirim...';
+try{
+const r=await fetch('https://formsubmit.co/ajax/atharizzir@gmail.com',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:'Pesan dari surat digital',pesan:isi})});
+const d=await r.json();
+if(!r.ok||String(d.success)!=='true')throw 0;
+st.textContent='Pesanmu sudah terkirim. Makasiii yaa';$('isi').value='';
+}catch(e){st.textContent='Belum terkirim. Coba lagi yaa, tulisanmu masih ada.'}
+btn.disabled=false;
+};
 </script>
 </body>
 </html>
